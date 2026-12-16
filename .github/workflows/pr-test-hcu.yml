@@ -41,14 +41,17 @@ env:
     PIP_TRUSTED_HOST: ${{ inputs.pip_trusted_host || vars.PIP_TRUSTED_HOST }}
     DEVPI_URL: ${{ vars.DEVPI_URL }}
     # PR runs have no inputs, so fall back to the defaults.
-    TORCH_VERSION: ${{ inputs.torch-version || '2.10.0' }}
+    TORCH_VERSION: ${{ inputs.torch-version || '2.13.0' }}
 
 jobs:
     build-and-test:
         name: Build and Test Python 
         if: (github.event_name != 'pull_request_target' ||
              github.event.label.name == 'run-ci')
-        runs-on: hygon-bw1100-4card
+        strategy:
+            matrix:
+                runner: ['hygon-bw1100-4card', 'hygon-bw1000-4card']
+        runs-on: ${{ matrix.runner }}
         container:
             image: ${{ inputs.image || vars.IMAGE }}
         steps:
